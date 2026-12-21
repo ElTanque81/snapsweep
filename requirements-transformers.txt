@@ -1,0 +1,6 @@
+# Optional: run VisionPsy2 through Hugging Face transformers instead of llama.cpp
+-r requirements.txt
+torch>=2.4
+torchvision>=0.19
+transformers>=5.9
+accelerate>=1.0

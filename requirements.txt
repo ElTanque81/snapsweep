@@ -1,0 +1,5 @@
+Pillow>=10.0
+numpy>=1.26
+opencv-python-headless>=4.9
+qrcode>=7.4
+huggingface_hub>=1.0

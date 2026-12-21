@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnapSweep - secrets hiding in your photos</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121722; --panel2:#171d2b; --line:#232b3d; --text:#e8ecf4; --muted:#8a94a8;
+    --crit:#ff4d6d; --high:#ff9f43; --rev:#ffd166; --clean:#3ddc97; --accent:#7c9cff;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%, #1a2240 0%, var(--bg) 55%);color:var(--text);
+       font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;gap:16px;padding:22px 32px;border-bottom:1px solid var(--line)}
+  .logo{width:38px;height:38px;border-radius:10px;background:conic-gradient(from 200deg,#7c9cff,#3ddc97,#ffd166,#ff4d6d,#7c9cff);
+        display:grid;place-items:center;font-weight:800;color:#0b0e14}
+  h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .tag{color:var(--muted);font-size:13px}
+  .spacer{flex:1}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted);background:var(--panel)}
+  .pill b{color:var(--clean);font-weight:600}
+  .lang button{background:none;border:1px solid var(--line);color:var(--muted);padding:6px 10px;cursor:pointer;font-weight:600}
+  .lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+  .lang button.on{background:var(--panel2);color:var(--text)}
+  main{max-width:1240px;margin:0 auto;padding:26px 32px 60px}
+  .scanbar{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .scanbar input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font:14px var(--mono)}
+  .btn{background:var(--accent);color:#0b0e14;border:0;border-radius:10px;padding:0 20px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .drop{margin-top:12px;border:1.5px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--muted);font-size:13px}
+  .drop.over{border-color:var(--accent);color:var(--text);background:#7c9cff10}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 8px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat .n{font-size:30px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+  .stat.c .n{color:var(--crit)}.stat.h .n{color:var(--high)}.stat.r .n{color:var(--rev)}.stat.k .n{color:var(--clean)}
+  .progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 18px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--clean));transition:width .3s}
+  .status{color:var(--muted);font-size:13px;min-height:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card.CRITICAL{border-color:#ff4d6d66}.card.HIGH{border-color:#ff9f4366}
+  .thumb{position:relative;height:190px;background:#000;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+  .thumb img{max-width:100%;max-height:100%;object-fit:contain}
+  .peek{position:absolute;bottom:8px;right:8px;font-size:11px;background:#000a;border-radius:6px;padding:3px 7px;color:#fff}
+  .badge{position:absolute;top:10px;left:10px;font-weight:800;font-size:12px;letter-spacing:.8px;padding:5px 10px;border-radius:8px;color:#0b0e14}
+  .badge.CRITICAL{background:var(--crit)}.badge.HIGH{background:var(--high)}.badge.REVIEW{background:var(--rev)}.badge.CLEAN{background:var(--clean)}
+  .body{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .fname{font:600 13px var(--mono);word-break:break-all}
+  .flow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
+  .flow .k{color:var(--muted);white-space:nowrap}
+  .flow code{font:12px var(--mono);background:var(--panel2);padding:1px 6px;border-radius:5px}
+  ul{margin:0;padding-left:18px}
+  li{margin:2px 0}
+  .fix{color:var(--accent)}
+  .note{color:var(--muted);font-size:12.5px}
+  .actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+  .actions .btn{padding:8px 12px;font-size:12.5px}
+  .done{color:var(--clean);font-size:12.5px}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:30px}
+  .empty{color:var(--muted);text-align:center;padding:50px 0}
+  .report .scanbar,.report .drop,.report .actions{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">S</div>
+  <div><h1>SnapSweep</h1><div class="tag" data-i18n="tagline"></div></div>
+  <div class="spacer"></div>
+  <span class="pill" id="model"></span>
+  <span class="pill"><b>●</b> <span data-i18n="offline"></span></span>
+  <div class="lang"><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+</header>
+<main>
+  <div class="scanbar">
+    <input id="path" spellcheck="false" placeholder="~/Pictures">
+    <button class="btn" id="scan" data-i18n="scan"></button>
+  </div>
+  <div class="drop" id="drop" data-i18n="drop"></div>
+
+  <div class="summary">
+    <div class="stat c"><div class="n" id="nC">0</div><div class="l" data-i18n="CRITICAL"></div></div>
+    <div class="stat h"><div class="n" id="nH">0</div><div class="l" data-i18n="HIGH"></div></div>
+    <div class="stat r"><div class="n" id="nR">0</div><div class="l" data-i18n="REVIEW"></div></div>
+    <div class="stat k"><div class="n" id="nK">0</div><div class="l" data-i18n="CLEAN"></div></div>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="status" id="status"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" data-i18n="empty"></div>
+</main>
+<footer data-i18n="footer"></footer>
+
+<script>
+const CFG = window.SNAPSWEEP || {mode:"live"};
+const T = {
+  en:{tagline:"Finds seed phrases, private keys and API keys hiding in your photos. Runs 100% on this device.",
+      offline:"on-device · nothing uploaded", scan:"Scan folder", drop:"…or drop screenshots and photos here",
+      CRITICAL:"Critical", HIGH:"High", REVIEW:"Review", CLEAN:"Clean",
+      empty:"Pick a folder (for example your screenshots) and press Scan.",
+      footer:"SnapSweep · powered by QVAC VisionPsy2 running locally · secrets are never shown in full",
+      saw:"VisionPsy2 saw", checks:"Checks", decision:"Decision", time:"Time", none:"nothing secret",
+      quarantine:"Move to quarantine", redact:"Save blurred copy", moved:"Moved to", saved:"Saved",
+      peek:"hold to peek", scanning:"Scanning", of:"of", finished:"Done", images:"images",
+      found:"Found", calls:"model calls"},
+  de:{tagline:"Findet Seed-Phrasen, Private Keys und API-Keys, die in deinen Fotos stecken. Läuft zu 100 % auf diesem Gerät.",
+      offline:"lokal · nichts wird hochgeladen", scan:"Ordner scannen", drop:"…oder Screenshots und Fotos hier ablegen",
+      CRITICAL:"Kritisch", HIGH:"Hoch", REVIEW:"Prüfen", CLEAN:"Sauber",
+      empty:"Wähle einen Ordner (z. B. deine Screenshots) und drücke Scannen.",
+      footer:"SnapSweep · mit QVAC VisionPsy2, lokal ausgeführt · Geheimnisse werden nie vollständig angezeigt",
+      saw:"VisionPsy2 sah", checks:"Prüfungen", decision:"Entscheidung", time:"Zeit", none:"nichts Geheimes",
+      quarantine:"In Quarantäne verschieben", redact:"Verpixelte Kopie speichern", moved:"Verschoben nach", saved:"Gespeichert",
+      peek:"gedrückt halten zum Ansehen", scanning:"Scanne", of:"von", finished:"Fertig", images:"Bilder",
+      found:"Gefunden", calls:"Modellaufrufe"}
+};
+const TRIAGE = {
+  en:{SEED_PHRASE:"a recovery phrase",PRIVATE_KEY:"a private key screen",API_KEY:"an API key or password",QR_CODE:"a QR code",NONE:"nothing sensitive",UNKNOWN:"(no VLM - OCR baseline)"},
+  de:{SEED_PHRASE:"eine Seed-Phrase",PRIVATE_KEY:"einen Private-Key-Bildschirm",API_KEY:"einen API-Key oder ein Passwort",QR_CODE:"einen QR-Code",NONE:"nichts Sensibles",UNKNOWN:"(kein VLM - OCR-Baseline)"}
+};
+let lang = "en";
+try { lang = localStorage.getItem("snapsweep.lang") || (navigator.language||"en").slice(0,2); } catch(e) {}
+if (!T[lang]) lang = "en";
+const t = k => (T[lang][k] ?? k);
+const results = [];
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang===lang));
+  document.getElementById("grid").innerHTML = ""; results.forEach(r => render(r));
+  try { localStorage.setItem("snapsweep.lang", lang); } catch(e) {}
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyLang(); });
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function counts(){
+  const c = {CRITICAL:0,HIGH:0,REVIEW:0,CLEAN:0}; results.forEach(r => c[r.verdict]++);
+  nC.textContent=c.CRITICAL; nH.textContent=c.HIGH; nR.textContent=c.REVIEW; nK.textContent=c.CLEAN;
+  document.getElementById("empty").style.display = results.length ? "none" : "";
+}
+
+function render(r){
+  const card = document.createElement("div");
+  card.className = "card " + r.verdict;
+  const name = r.file.split(/[\\/]/).pop();
+  const findings = r.findings.length
+    ? "<ul>" + r.findings.map(f => `<li><b>${esc(f.detail)}</b>${f.preview?` · <code>${esc(f.preview)}</code>`:""}`
+        + (f.corrections||[]).map(c=>`<div class="fix">↳ ${esc(c)}</div>`).join("") + "</li>").join("") + "</ul>"
+    : `<span class="note">${t("none")}</span>`;
+  const flagged = r.verdict !== "CLEAN";
+  card.innerHTML = `
+    <div class="thumb">${r.thumb?`<img src="${r.thumb}" alt="">`:""}
+      <span class="badge ${r.verdict}">${t(r.verdict)}</span>
+      ${flagged && CFG.mode==="live" ? `<span class="peek">${t("peek")}</span>`:""}</div>
+    <div class="body">
+      <div class="fname">${esc(name)}</div>
+      <div class="flow">
+        <span class="k">① ${t("saw")}</span><span>${esc(TRIAGE[lang][r.triage]||r.triage)} <code>${esc(r.triage)}</code></span>
+        <span class="k">② ${t("checks")}</span><span>${findings}</span>
+        <span class="k">③ ${t("decision")}</span><span><b>${t(r.verdict)}</b>${(r.notes||[]).map(n=>`<div class="note">${esc(n)}</div>`).join("")}</span>
+        <span class="k">${t("time")}</span><span class="note">${r.seconds}s · ${r.calls.length} ${t("calls")}</span>
+      </div>
+      <div class="actions">${flagged ? `
+        <button class="btn ghost" data-act="quarantine">${t("quarantine")}</button>
+        <button class="btn ghost" data-act="redact">${t("redact")}</button>` : ""}</div>
+    </div>`;
+  card.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const res = await api("/api/" + b.dataset.act, {file: r.file});
+    const box = card.querySelector(".actions");
+    box.innerHTML = `<span class="done">✓ ${t(b.dataset.act==="quarantine"?"moved":"saved")}: ${esc(res.path||res.error)}</span>`;
+  });
+  if (flagged && CFG.mode === "live") {
+    const img = card.querySelector(".thumb img"); let clear = null;
+    const show = async () => { clear = clear || (await api("/api/thumb", {file:r.file, clear:true})).thumb; img.src = clear; };
+    const hide = () => { img.src = r.thumb; };
+    const th = card.querySelector(".thumb");
+    th.onmousedown = show; th.onmouseup = hide; th.onmouseleave = hide;
+    th.ontouchstart = show; th.ontouchend = hide;
+  }
+  document.getElementById("grid").appendChild(card);
+}
+
+async function api(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  return r.json();
+}
+
+function setProgress(i, n){
+  document.getElementById("bar").style.width = (n ? 100*i/n : 0) + "%";
+  document.getElementById("status").textContent = i < n ? `${t("scanning")} ${i+1} ${t("of")} ${n} …` : `${t("finished")} · ${n} ${t("images")}`;
+}
+
+async function scanFiles(files){
+  for (let i = 0; i < files.length; i++){
+    setProgress(i, files.length);
+    const r = await api("/api/scan", {file: files[i]});
+    if (r.error) { document.getElementById("status").textContent = r.error; continue; }
+    results.push(r); render(r); counts();
+  }
+  setProgress(files.length, files.length);
+}
+
+document.getElementById("scan").onclick = async () => {
+  const btn = document.getElementById("scan"); btn.disabled = true;
+  results.length = 0; document.getElementById("grid").innerHTML = ""; counts();
+  const res = await api("/api/list", {path: document.getElementById("path").value});
+  if (res.error) { document.getElementById("status").textContent = res.error; btn.disabled = false; return; }
+  await scanFiles(res.files); btn.disabled = false;
+};
+
+const drop = document.getElementById("drop");
+["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", async ev => {
+  const files = [];
+  for (const f of ev.dataTransfer.files) {
+    const r = await fetch("/api/upload", {method:"POST", headers:{"X-Filename": encodeURIComponent(f.name)}, body: f});
+    const j = await r.json(); if (j.file) files.push(j.file);
+  }
+  await scanFiles(files);
+});
+
+document.getElementById("model").textContent = CFG.model || "";
+document.getElementById("path").value = CFG.defaultPath || "";
+if (CFG.mode === "report") {
+  document.body.classList.add("report");
+  (CFG.results||[]).forEach(r => results.push(r));
+}
+applyLang(); counts();
+if (CFG.mode === "report") setProgress(results.length, results.length);
+</script>
+</body>
+</html>

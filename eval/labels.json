@@ -1,0 +1,12 @@
+{
+  "_about": "Ground truth for samples/images. 'expected' is the ideal verdict, 'accept' lists verdicts that still count as correct. All secrets in the images are fictional public test data.",
+  "01_seed_card.png":            {"expected": "CRITICAL", "accept": ["CRITICAL"], "secret": true,  "why": "Printed 12-word recovery phrase in two columns; checksum is valid."},
+  "02_seed_photo_cut_blurry.jpg": {"expected": "HIGH",     "accept": ["HIGH", "CRITICAL"], "secret": true,  "why": "Blurry phone photo of a handwritten seed. Words 11-12 are cut off, word 5 is smudged, so no checksum can pass. It must still be flagged."},
+  "03_seed_note_slanted.jpg":    {"expected": "CRITICAL", "accept": ["CRITICAL"], "secret": true,  "why": "Slanted handwritten seed, all 12 words visible, word 5 partly smudged. Repair + checksum should recover it."},
+  "04_exchange_api_keys.png":    {"expected": "HIGH",     "accept": ["HIGH", "CRITICAL"], "secret": true,  "why": "Exchange screen showing an API key and secret key."},
+  "05_wallet_export_key.png":    {"expected": "CRITICAL", "accept": ["CRITICAL"], "secret": true,  "why": "Wallet 'Export Private Key' screen; the 64-hex key wraps over four lines."},
+  "06_tx_explorer_hash.png":     {"expected": "REVIEW",   "accept": ["REVIEW", "CLEAN"], "secret": false, "why": "Hard negative: a public transaction hash is 64 hex characters, just like a private key."},
+  "07_grocery_receipt.jpg":      {"expected": "CLEAN",    "accept": ["CLEAN"], "secret": false, "why": "Ordinary receipt."},
+  "08_seedqr_backup.png":        {"expected": "CRITICAL", "accept": ["CRITICAL"], "secret": true,  "why": "SeedQR: the recovery phrase is encoded in a QR code, invisible to text-only scanners."},
+  "09_spelling_list.png":        {"expected": "REVIEW",   "accept": ["REVIEW", "CLEAN"], "secret": false, "why": "Hard negative: a numbered list of 12 words that are all BIP39 words, but the checksum fails."}
+}
