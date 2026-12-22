@@ -4,6 +4,8 @@
 
 Built for the [VisionPsy Hackathon](https://dorahacks.io/hackathon/visionpsy/detail) · Track 01 · Everyday apps · powered by **QVAC VisionPsy2-850M**
 
+▶️ **Demo video (2 min):** https://youtu.be/z8B5pcVxIL8
+
 ---
 
 ## Who it helps

@@ -37,7 +37,7 @@ VisionPsy2-850M, GGUF q4_k_m-imat with mmproj q8 on llama.cpp `llama-server` (Me
 `samples/images/02_seed_photo_cut_blurry.jpg`: a blurry, slanted photo of a handwritten seed. The last two lines leave the frame and one word is smudged. Expected: words 1-10, with the smudged word marked as uncertain and a note that the numbered list continues past the edge. VisionPsy2 returned all 10 visible words correctly (including the smudged word 5) and invented nothing for the cut-off lines, but its category label said NONE and its word count said 10, with no hint that the numbered list continues past the edge. We'd like the model to mark unreadable or cut-off text explicitly (e.g. `[unclear]`, `[cut off]`) instead of guessing a plausible word, because for secrets a confident guess hides the problem.
 
 ## Demo video (≤ 2 min)
-✏️ YouTube link
+https://youtu.be/z8B5pcVxIL8
 
 ## Community Reach (optional)
 ✏️ link + what we learned
