@@ -102,7 +102,7 @@ def scan_image(image: Path, backend: Backend, keep_raw: bool = False) -> ScanRes
         verdict = max(verdict, "REVIEW", key=ORDER.get)
         notes.append("VisionPsy2 sees a QR code that could not be decoded")
     if triage == "NONE" and ORDER[verdict] >= ORDER["HIGH"]:
-        notes.append("Checks overruled the model: it said NONE but a secret was verified")
+        notes.append("Checks overruled the model's label: it said NONE, but its own reading contains a likely secret")
     if triage == "NONE" and verdict == "REVIEW" and all(f.kind == "hex_key" for f in findings):
         notes.append("Model and context agree this is probably a public hash, not a key")
 

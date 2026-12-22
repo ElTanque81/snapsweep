@@ -167,11 +167,26 @@ def render():
 
     if base and vlm:
         sv, sb = score(vlm), score(base)
+        rv = {r["file"]: r for r in vlm["results"]}
+        rb = {r["file"]: r for r in base["results"]}
+        wins = [n for n in LABELS if rv[n]["verdict"] in LABELS[n]["accept"] and rb[n]["verdict"] not in LABELS[n]["accept"]]
+        losses = [n for n in LABELS if rb[n]["verdict"] in LABELS[n]["accept"] and rv[n]["verdict"] not in LABELS[n]["accept"]]
+        expected_triage = {"01": "SEED_PHRASE", "02": "SEED_PHRASE", "03": "SEED_PHRASE", "04": "API_KEY",
+                           "05": "PRIVATE_KEY", "06": "NONE", "07": "NONE", "08": "QR_CODE", "09": "NONE"}
+        tri_ok = sum(1 for n in LABELS if rv[n]["triage"] == expected_triage[n[:2]])
         L.append("## What VisionPsy2 adds over classic OCR\n")
-        L.append(f"Same pipeline and same checks, with only the reader swapped: VisionPsy2 flags **{sv['caught']}/{sv['n_secret']}** "
-                 f"secrets, Tesseract flags **{sb['caught']}/{sb['n_secret']}**. Beyond reading text, VisionPsy2 also says *what kind* "
-                 "of image it is. That triage label sends photos that look like a seed backup, but have no readable "
-                 "secret, to manual review instead of letting them pass as clean.\n")
+        L.append(f"Same pipeline and same checks, with only the reader swapped. VisionPsy2: **{sv['correct']}/{sv['n']}** verdicts "
+                 f"correct, {sv['caught']}/{sv['n_secret']} secrets flagged, {sv['false_alarm']} false alarms. Tesseract: "
+                 f"**{sb['correct']}/{sb['n']}**, {sb['caught']}/{sb['n_secret']}, {sb['false_alarm']}.\n")
+        if wins:
+            L.append("Images where only VisionPsy2 got it right: " + ", ".join(f"`{w}`" for w in wins) + ". "
+                     "The difference comes from reading quality: VisionPsy2 reads handwriting on a blurry, slanted photo "
+                     "and keeps numbered lists in order, where classic OCR returns little or garbled text.\n")
+        if losses:
+            L.append("Images where only Tesseract got it right: " + ", ".join(f"`{w}`" for w in losses) + ".\n")
+        L.append(f"The category label (TRIAGE) matched our expectation on **{tri_ok}/9** images "
+                 "(answers like `RECOVERY PHRASE` are mapped to SEED_PHRASE). At 850M it is a useful hint but not reliable "
+                 "on its own, so SnapSweep never lets a label alone mark an image clean: the reading and the checks decide.\n")
 
     L.append("## What can still go wrong\n")
     L.append("- A real seed photographed so badly that fewer than 6 words are readable and the model labels it NONE would pass as CLEAN.\n"
