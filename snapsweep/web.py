@@ -20,6 +20,14 @@ from .scanner import IMAGE_EXT, iter_images, quarantine, redacted_copy, scan_ima
 HOME = Path.home() / ".snapsweep"
 
 
+def _tilde(p: Path) -> str:
+    """Show paths under the home folder as ~/... in the UI."""
+    try:
+        return "~/" + str(Path(p).resolve().relative_to(Path.home().resolve()))
+    except ValueError:
+        return str(p)
+
+
 class App:
     def __init__(self, backend: Backend, default_path: str):
         self.backend = backend
@@ -58,7 +66,7 @@ def make_handler(app: App, port: int):
                 return
             if self.path in ("/", "/index.html"):
                 cfg = {"mode": "live", "model": f"{app.backend.name} · {app.backend.model_version}",
-                       "defaultPath": app.default_path}
+                       "defaultPath": app.default_path, "vlm": app.backend.is_vlm}
                 self._send(200, page(cfg).encode(), "text/html; charset=utf-8")
             else:
                 self._send(404, b"not found", "text/plain")
@@ -111,11 +119,11 @@ def make_handler(app: App, port: int):
             f = self._file(body)
             dst = quarantine(app.results[f], HOME / "quarantine")
             app.allowed.discard(f)
-            return {"path": str(dst)}
+            return {"path": _tilde(dst)}
 
         def redact(self, body):
             f = self._file(body)
-            return {"path": str(redacted_copy(app.results[f], HOME / "redacted"))}
+            return {"path": _tilde(redacted_copy(app.results[f], HOME / "redacted"))}
 
         def upload(self, raw: bytes):
             name = Path(unquote(self.headers.get("X-Filename", "upload.png"))).name

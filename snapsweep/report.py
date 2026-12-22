@@ -35,5 +35,5 @@ def write_report(results: list[dict], out: Path, model: str) -> Path:
             r["thumb"] = thumb(r["file"], blur=r["verdict"] != "CLEAN")
         r["calls"] = [{"prompt": c["prompt"], "seconds": c["seconds"]} for c in r["calls"]]  # no raw text
         rows.append(r)
-    out.write_text(page({"mode": "report", "model": model, "results": rows}))
+    out.write_text(page({"mode": "report", "model": model, "results": rows, "vlm": not model.startswith("tesseract")}))
     return out

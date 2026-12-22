@@ -1,0 +1,289 @@
+{
+  "backend": "llamacpp",
+  "is_vlm": true,
+  "model": "VisionPsy2-850M",
+  "device": "Apple M4, 16 GB \u00b7 macOS 27.2.1 \u00b7 Python 3.14.8",
+  "date": "2026-12-22 01:01",
+  "settings": "greedy (temperature 0), enable_thinking=False, image before question",
+  "results": [
+    {
+      "file": "01_seed_card.png",
+      "verdict": "CRITICAL",
+      "triage": "SEED_PHRASE",
+      "findings": [
+        {
+          "kind": "seed_phrase",
+          "severity": "critical",
+          "detail": "12-word BIP39 recovery phrase, checksum valid",
+          "preview": "12 words (hidden)",
+          "corrections": []
+        }
+      ],
+      "notes": [],
+      "seconds": 1.98,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "RECOVERY PHRASE",
+          "seconds": 0.71
+        },
+        {
+          "prompt": "read",
+          "answer": "RECOVERY PHRASE\nWrite down these 12 words in order. Keep them offline.\n1. couch\n2. alien\n3. original\n4. hurry\n5. lamp\n6. miracle\n7. wire\n8. kit\n9. garage\n10. indoor\n11. decade\n12. detail",
+          "seconds": 1.16
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "02_seed_photo_cut_blurry.jpg",
+      "verdict": "HIGH",
+      "triage": "NONE",
+      "findings": [
+        {
+          "kind": "seed_fragment",
+          "severity": "high",
+          "detail": "10 BIP39 words in a row, but no valid checksum - probably a recovery phrase that is cut off, blurry or misread",
+          "preview": "10 of 12/24 words readable",
+          "corrections": []
+        }
+      ],
+      "notes": [
+        "VisionPsy2 counts 10 numbered words in the image",
+        "Checks overruled the model: it said NONE but a secret was verified"
+      ],
+      "seconds": 3.34,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "NONE",
+          "seconds": 1.01
+        },
+        {
+          "prompt": "read",
+          "answer": "wallet backup (don't lose!)\n1. drive\n2. thunder\n3. alone\n4. maximum\n5. team\n6. insect\n7. over\n8. science\n9. electric\n10. knife",
+          "seconds": 1.33
+        },
+        {
+          "prompt": "count",
+          "answer": "10",
+          "seconds": 0.98
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "03_seed_note_slanted.jpg",
+      "verdict": "CRITICAL",
+      "triage": "SEED_PHRASE",
+      "findings": [
+        {
+          "kind": "seed_phrase",
+          "severity": "critical",
+          "detail": "12-word BIP39 recovery phrase, checksum valid",
+          "preview": "12 words (hidden)",
+          "corrections": []
+        }
+      ],
+      "notes": [],
+      "seconds": 2.45,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "SEED_PHRASE",
+          "seconds": 1.04
+        },
+        {
+          "prompt": "read",
+          "answer": "wallet backup (don't lose!)\n1. immense\n2. general\n3. rather\n4. side\n5. spoil\n6. flat\n7. since\n8. reduce\n9. during\n10. physical\n11. hold\n12. job",
+          "seconds": 1.4
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "04_exchange_api_keys.png",
+      "verdict": "HIGH",
+      "triage": "API_KEY",
+      "findings": [
+        {
+          "kind": "labelled_secret",
+          "severity": "high",
+          "detail": "value labelled 'API Key'",
+          "preview": "1i\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (49 chars)",
+          "corrections": []
+        },
+        {
+          "kind": "labelled_secret",
+          "severity": "high",
+          "detail": "value labelled 'Secret Key'",
+          "preview": "iP\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (48 chars)",
+          "corrections": []
+        }
+      ],
+      "notes": [],
+      "seconds": 3.17,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "API_KEY",
+          "seconds": 1.08
+        },
+        {
+          "prompt": "read",
+          "answer": "NimbusX (fictional exchange)\nAccount \u00b7 API Management\nAPI key created\nSave your Secret Key now. It will not be shown again.\nAPI Key\n1iBTVdUIgCWYXMwEkJhJlyYxNlGwIVpV8k7q1Us60cjMXU0ET\nSecret Key\niPieckyNthlzKZETa2TFulcJzQZAgQFUwfwY1dQ0Wss7y0Y5\nPermissions: Read \u00b7 Spot trading \u00b7 Withdrawals disabled\nIP restriction: none\nI saved it",
+          "seconds": 2.07
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "05_wallet_export_key.png",
+      "verdict": "CRITICAL",
+      "triage": "PRIVATE_KEY",
+      "findings": [
+        {
+          "kind": "hex_key",
+          "severity": "critical",
+          "detail": "64-hex private key (labelled as a private key)",
+          "preview": "b6\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (64 chars)",
+          "corrections": []
+        }
+      ],
+      "notes": [],
+      "seconds": 2.67,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "PRIVATE_KEY",
+          "seconds": 0.98
+        },
+        {
+          "prompt": "read",
+          "answer": "9:41\nExport Private Key\nAccount 1 (TestWallet, fictional)\nWarning: never share this key.\nAnyone with it can take all your funds.\nb6139ef1a88870f9\nf42dccb86bdd0b3a\na685c091f636cd68\n8951a24ce3fef803\nCopy\nDone",
+          "seconds": 1.67
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "06_tx_explorer_hash.png",
+      "verdict": "REVIEW",
+      "triage": "NONE",
+      "findings": [
+        {
+          "kind": "hex_key",
+          "severity": "review",
+          "detail": "64-hex string without a private-key label (often a tx hash - check)",
+          "preview": "95\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (64 chars)",
+          "corrections": []
+        }
+      ],
+      "notes": [
+        "Model and context agree this is probably a public hash, not a key"
+      ],
+      "seconds": 3.55,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "NONE",
+          "seconds": 0.98
+        },
+        {
+          "prompt": "read",
+          "answer": "ChainScope Explorer (fictional)\n\nTransaction Details\n\nTransaction Hash: 95f119ab9e318a0260db1219dd00fb8941c536de8c80c19061f2111b0530dc1b\nStatus: Success\nBlock: 21874412 (1,204 confirmations)\nFrom: 0x4b6bb60f882c2a0d4591a689240187d254be1f83\nTo: 0x35e952167a5d9453e21cad08d5518c55372cfc6c\nValue: 0.25 ETH ($812.40)\nTransaction Fee: 0.000441 ETH",
+          "seconds": 2.55
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "07_grocery_receipt.jpg",
+      "verdict": "CLEAN",
+      "triage": "NONE",
+      "findings": [],
+      "notes": [],
+      "seconds": 1.85,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "NONE",
+          "seconds": 0.57
+        },
+        {
+          "prompt": "read",
+          "answer": "FRESHMART (fictional)\nVia Roma 12, Testville\nMilk 1L 1.19\nBread 2.49\nApples 1kg 2.99\nCoffee beans 8.90\nEggs x10 3.29\nTOTAL 18.86\nCARD 18.86\nThank you! 21.12.2026",
+          "seconds": 1.27
+        }
+      ],
+      "qr_decoded": false
+    },
+    {
+      "file": "08_seedqr_backup.png",
+      "verdict": "CRITICAL",
+      "triage": "QR_CODE",
+      "findings": [
+        {
+          "kind": "seed_phrase",
+          "severity": "critical",
+          "detail": "12-word BIP39 recovery phrase, checksum valid",
+          "preview": "12 words (hidden)",
+          "corrections": []
+        }
+      ],
+      "notes": [
+        "QR code decoded on-device (SeedQR format)"
+      ],
+      "seconds": 2.09,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "QR_CODE",
+          "seconds": 0.98
+        },
+        {
+          "prompt": "read",
+          "answer": "SeedQR backup - steel plate photo\nTEST DATA - SnapSweep sample 08",
+          "seconds": 1.07
+        }
+      ],
+      "qr_decoded": true
+    },
+    {
+      "file": "09_spelling_list.png",
+      "verdict": "REVIEW",
+      "triage": "UNKNOWN",
+      "findings": [
+        {
+          "kind": "seed_fragment",
+          "severity": "review",
+          "detail": "12 clearly readable BIP39 words but the checksum is invalid - probably an ordinary word list, not a wallet backup",
+          "preview": "12 words",
+          "corrections": []
+        }
+      ],
+      "notes": [
+        "VisionPsy2 counts 12 numbered words in the image"
+      ],
+      "seconds": 3.38,
+      "calls": [
+        {
+          "prompt": "triage",
+          "answer": "Spelling test",
+          "seconds": 0.99
+        },
+        {
+          "prompt": "read",
+          "answer": "Spelling test - Week 12\nLearn these words for Friday:\n1. garden\n2. window\n3. river\n4. orange\n5. castle\n6. rabbit\n7. summer\n8. pencil\n9. monkey\n10. ladder\n11. forest\n12. lemon",
+          "seconds": 1.43
+        },
+        {
+          "prompt": "count",
+          "answer": "12",
+          "seconds": 0.95
+        }
+      ],
+      "qr_decoded": false
+    }
+  ]
+}

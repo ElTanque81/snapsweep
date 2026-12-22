@@ -105,7 +105,7 @@ const T = {
       saw:"VisionPsy2 saw", checks:"Checks", decision:"Decision", time:"Time", none:"nothing secret",
       quarantine:"Move to quarantine", redact:"Save blurred copy", moved:"Moved to", saved:"Saved",
       peek:"hold to peek", scanning:"Scanning", of:"of", finished:"Done", images:"images",
-      found:"Found", calls:"model calls"},
+      found:"Found", calls:"model calls", novlm:"(OCR baseline, no VLM)"},
   de:{tagline:"Findet Seed-Phrasen, Private Keys und API-Keys, die in deinen Fotos stecken. Läuft zu 100 % auf diesem Gerät.",
       offline:"lokal · nichts wird hochgeladen", scan:"Ordner scannen", drop:"…oder Screenshots und Fotos hier ablegen",
       CRITICAL:"Kritisch", HIGH:"Hoch", REVIEW:"Prüfen", CLEAN:"Sauber",
@@ -114,11 +114,11 @@ const T = {
       saw:"VisionPsy2 sah", checks:"Prüfungen", decision:"Entscheidung", time:"Zeit", none:"nichts Geheimes",
       quarantine:"In Quarantäne verschieben", redact:"Verpixelte Kopie speichern", moved:"Verschoben nach", saved:"Gespeichert",
       peek:"gedrückt halten zum Ansehen", scanning:"Scanne", of:"von", finished:"Fertig", images:"Bilder",
-      found:"Gefunden", calls:"Modellaufrufe"}
+      found:"Gefunden", calls:"Modellaufrufe", novlm:"(OCR-Baseline, kein VLM)"}
 };
 const TRIAGE = {
-  en:{SEED_PHRASE:"a recovery phrase",PRIVATE_KEY:"a private key screen",API_KEY:"an API key or password",QR_CODE:"a QR code",NONE:"nothing sensitive",UNKNOWN:"(no VLM - OCR baseline)"},
-  de:{SEED_PHRASE:"eine Seed-Phrase",PRIVATE_KEY:"einen Private-Key-Bildschirm",API_KEY:"einen API-Key oder ein Passwort",QR_CODE:"einen QR-Code",NONE:"nichts Sensibles",UNKNOWN:"(kein VLM - OCR-Baseline)"}
+  en:{SEED_PHRASE:"a recovery phrase",PRIVATE_KEY:"a private key screen",API_KEY:"an API key or password",QR_CODE:"a QR code",NONE:"nothing sensitive",UNKNOWN:"no clear category"},
+  de:{SEED_PHRASE:"eine Seed-Phrase",PRIVATE_KEY:"einen Private-Key-Bildschirm",API_KEY:"einen API-Key oder ein Passwort",QR_CODE:"einen QR-Code",NONE:"nichts Sensibles",UNKNOWN:"keine klare Kategorie"}
 };
 let lang = "en";
 try { lang = localStorage.getItem("snapsweep.lang") || (navigator.language||"en").slice(0,2); } catch(e) {}
@@ -159,7 +159,7 @@ function render(r){
     <div class="body">
       <div class="fname">${esc(name)}</div>
       <div class="flow">
-        <span class="k">① ${t("saw")}</span><span>${esc(TRIAGE[lang][r.triage]||r.triage)} <code>${esc(r.triage)}</code></span>
+        <span class="k">① ${t("saw")}</span><span>${CFG.vlm===false ? t("novlm") : esc(TRIAGE[lang][r.triage]||r.triage)+` <code>${esc(r.triage)}</code>`}</span>
         <span class="k">② ${t("checks")}</span><span>${findings}</span>
         <span class="k">③ ${t("decision")}</span><span><b>${t(r.verdict)}</b>${(r.notes||[]).map(n=>`<div class="note">${esc(n)}</div>`).join("")}</span>
         <span class="k">${t("time")}</span><span class="note">${r.seconds}s · ${r.calls.length} ${t("calls")}</span>
