@@ -8,7 +8,7 @@ All images are fictional test data made by `samples/make_samples.py`. Every secr
 
 | | |
 |---|---|
-| **tesseract** | tesseract 5.3.4 · Linux 6.18.44-fc-v3140 · x86_64 · Python 3.13.18 · 2026-12-21 18:17 |
+| **tesseract** | tesseract 5.3.4 · Linux 6.18.44-fc-v3140 · x86_64 · Python 3.13.18 · 2026-12-22 00:00 |
 | Settings | greedy (temperature 0), enable_thinking=False, image before question |
 | Prompts | `snapsweep/prompts.py` (TRIAGE, READ, COUNT) |
 
@@ -16,7 +16,7 @@ All images are fictional test data made by `samples/make_samples.py`. Every secr
 
 | Backend | Secrets flagged (High/Critical) | False alarms on hard negatives | Verdict correct | Avg time / image |
 |---|:-:|:-:|:-:|:-:|
-| tesseract (no VLM, baseline) | 5/6 | 0/3 | 7/9 | 0.2s |
+| tesseract (no VLM, baseline) | 5/6 | 0/3 | 7/9 | 0.3s |
 
 ## Every image
 

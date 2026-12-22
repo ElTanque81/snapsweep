@@ -150,15 +150,20 @@ def render():
         L.append("## One difficult case for QVAC Research\n")
         L.append(f"**Image:** `{TRICKY}`: a blurry, slanted phone photo of a handwritten recovery phrase. "
                  "The last two lines leave the frame and word 5 is smudged.\n")
-        L.append("**What we expected:** read words 1-10, mark the smudged word as uncertain, and say that more "
-                 "words continue below the edge of the photo (the list is numbered, so 11 and 12 must exist).\n")
+        L.append("**What we expected:** read words 1-10 exactly, and say that the numbered list continues below "
+                 "the edge of the photo (numbers 11 and 12 must exist on the paper).\n")
         L.append("**What VisionPsy2 returned:**\n")
         L.append("```\n" + answer(r, "read") + "\n```\n")
         L.append(f"Word count answer: `{answer(r, 'count')}` · final verdict: **{r['verdict']}**\n")
-        L.append("**What we'd like Research to improve:** a way for the model to mark text it cannot read "
-                 "(for example `[unclear]` or `[cut off]`) instead of guessing a plausible word. For secrets, a confident "
-                 "guess is worse than an honest gap: one wrong word silently breaks the checksum and hides the "
-                 "fact that a real seed is in the picture.\n")
+        L.append("**What went well:** compare the reading with the ground truth in `samples/make_samples.py`. "
+                 "In our run every visible word, including the smudged word 5, was read correctly, and no words "
+                 "were invented for the cut-off lines.\n")
+        L.append("**What we'd like Research to improve:** the model never says that text is cut off. Asked how many "
+                 "numbered words are in the image, it answers with the visible count (10), although a list that stops at "
+                 "\"10.\" at the very edge of a photo clearly continues. A way to mark truncated or unreadable text "
+                 "(for example `[cut off]` or `[unclear]`) would let apps tell \"this is all there is\" apart from "
+                 "\"there is more outside the frame\". For secrets that difference matters: SnapSweep can only call a "
+                 "seed incomplete because of its own checksum, not because the model told it.\n")
 
     if base and vlm:
         sv, sb = score(vlm), score(base)

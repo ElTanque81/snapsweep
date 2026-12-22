@@ -10,7 +10,7 @@ PRIVATE_KEY - a long key made of letters and numbers, or a wallet screen that ex
 API_KEY - an API key, secret token or password on a website or app screen
 QR_CODE - a QR code is the main thing in the image
 NONE - none of these
-Answer with the category name only."""
+Do not copy text from the image. Answer with the category name only."""
 
 READ = """Read all text in this image exactly as written, line by line, from top to bottom.
 Keep the number in front of each word if there is one. Copy long codes character by character.
@@ -27,8 +27,14 @@ def parse_category(answer: str) -> str:
     for c in CATEGORIES:
         if c in a:
             return c
-    if "SEED" in a or "RECOVERY" in a or "MNEMONIC" in a:
+    # The small model sometimes answers with the image's own heading instead of a
+    # label ("RECOVERY PHRASE", "WALLET BACKUP"); map those to the closest category.
+    if any(k in a for k in ("SEED", "RECOVERY", "MNEMONIC", "BACKUP", "SECRET_PHRASE")):
         return "SEED_PHRASE"
+    if "PRIVATE" in a or "EXPORT" in a:
+        return "PRIVATE_KEY"
+    if "API" in a or "TOKEN" in a or "PASSWORD" in a:
+        return "API_KEY"
     if "QR" in a:
         return "QR_CODE"
     return "UNKNOWN"

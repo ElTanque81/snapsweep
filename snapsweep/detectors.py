@@ -131,7 +131,16 @@ def checksum_ok(words: list[str]) -> bool:
     return f"{digest[0]:08b}{digest[1]:08b}"[:cs_len] == cs_bits
 
 
-NUMBERED = re.compile(r"(?<![\w])(\d{1,2})\s*[.):\-]?\s+([A-Za-z]{3,10})\b")
+# "1. abandon" / "7) ability" anywhere on a line ...
+NUMBERED = re.compile(r"(?<![\w])(\d{1,2})\s*[.):]\s*([A-Za-z]{3,10})\b")
+# ... or "1 abandon" only at the start of a line, so a sentence like
+# "Write down these 12 words" is not read as word number 12.
+NUMBERED_BARE = re.compile(r"^\s*(\d{1,2})\s+([A-Za-z]{3,10})\b", re.M)
+
+
+def _numbered(text: str) -> list[tuple[str, str]]:
+    marked = NUMBERED.findall(text)
+    return marked if len(marked) >= 6 else NUMBERED_BARE.findall(text)
 WORD = re.compile(r"[A-Za-z]{2,12}")
 MAX_REPAIRS = 2          # per seed candidate; more repairs = too easy to hit a checksum by luck
 
@@ -148,7 +157,7 @@ def _seed_runs(text: str) -> tuple[list[list[tuple]], bool]:
     consist almost entirely of BIP39 words count: ordinary sentences contain
     words outside the list ("the", "in", "them") and drop out.
     """
-    numbered = NUMBERED.findall(text)
+    numbered = _numbered(text)
     if len(numbered) >= 6:
         by_pos: dict[int, str] = {}
         for n, w in numbered:

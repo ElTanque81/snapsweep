@@ -49,6 +49,23 @@ def test_complete_word_list_with_bad_checksum_is_only_review():
     assert f.severity == "review"
 
 
+def test_sentence_number_is_not_a_word_number():
+    # Real VisionPsy2 output for samples/images/01_seed_card.png (fictional test seed).
+    text = ("RECOVERY PHRASE\nWrite down these 12 words in order. Keep them offline.\n"
+            "1. couch\n2. alien\n3. original\n4. hurry\n5. lamp\n6. miracle\n7. wire\n8. kit\n"
+            "9. garage\n10. indoor\n11. decade\n12. detail")
+    f = find_seed(text)
+    assert f.kind == "seed_phrase" and not f.corrections
+
+
+def test_triage_parsing():
+    from snapsweep.prompts import parse_category
+    assert parse_category("RECOVERY PHRASE") == "SEED_PHRASE"
+    assert parse_category("WALLET BACKUP") == "SEED_PHRASE"
+    assert parse_category("NONE") == "NONE"
+    assert parse_category("Private key") == "PRIVATE_KEY"
+
+
 def test_plain_line_seed():
     assert find_seed(" ".join(VECTOR)).kind == "seed_phrase"
 

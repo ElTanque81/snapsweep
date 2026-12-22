@@ -3,7 +3,7 @@
   "is_vlm": false,
   "model": "tesseract 5.3.4",
   "device": "Linux 6.18.44-fc-v3140 \u00b7 x86_64 \u00b7 Python 3.13.18",
-  "date": "2026-12-21 18:17",
+  "date": "2026-12-22 00:00",
   "settings": "greedy (temperature 0), enable_thinking=False, image before question",
   "results": [
     {
@@ -16,13 +16,11 @@
           "severity": "high",
           "detail": "6 BIP39 words in a row, but no valid checksum - probably a recovery phrase that is cut off, blurry or misread",
           "preview": "6 of 12/24 words readable",
-          "corrections": [
-            "word 6: reading repaired (prefix4)"
-          ]
+          "corrections": []
         }
       ],
       "notes": [],
-      "seconds": 0.26,
+      "seconds": 0.4,
       "calls": [
         {
           "prompt": "triage",
@@ -32,7 +30,7 @@
         {
           "prompt": "read",
           "answer": "RECOVERY PHRASE\n\nWrite down these 12 words in order. Keep them offline.\n\n. original\n\n. hurry\n\n. Lamp\n\n. miracle\n\n7. wire\n8. kit\n\n9. garage\n10. indoor\n11. decade\n12. detail",
-          "seconds": 0.18
+          "seconds": 0.19
         },
         {
           "prompt": "count",
@@ -48,7 +46,7 @@
       "triage": "UNKNOWN",
       "findings": [],
       "notes": [],
-      "seconds": 0.13,
+      "seconds": 0.17,
       "calls": [
         {
           "prompt": "triage",
@@ -58,7 +56,7 @@
         {
           "prompt": "read",
           "answer": "",
-          "seconds": 0.11
+          "seconds": 0.14
         }
       ],
       "qr_decoded": false
@@ -80,7 +78,7 @@
         }
       ],
       "notes": [],
-      "seconds": 0.2,
+      "seconds": 0.27,
       "calls": [
         {
           "prompt": "triage",
@@ -90,7 +88,7 @@
         {
           "prompt": "read",
           "answer": "wallet backup (don't lose!)\n\n1. immense\n2. genera\n3. rather\n4. side\n\n5. spoil\n\n6. flat\n\n7. since\n\n8. reduce\n\n9. during\n\n10. physica\n11. hold\n12. job",
-          "seconds": 0.17
+          "seconds": 0.25
         }
       ],
       "qr_decoded": false
@@ -145,7 +143,7 @@
         }
       ],
       "notes": [],
-      "seconds": 0.22,
+      "seconds": 0.2,
       "calls": [
         {
           "prompt": "triage",
@@ -155,7 +153,7 @@
         {
           "prompt": "read",
           "answer": "9:41\nExport Private Key\nAccount 1 (TestWallet, fictional)\nWarning: never share this key.\n\nAnyone with it can take all your funds.\n\nb6139ef1a88870f9\nf42dccb86bdd0b3a\na685c091f636cd68\n8951a24ce3fef803\n\nDone",
-          "seconds": 0.19
+          "seconds": 0.18
         }
       ],
       "qr_decoded": false
@@ -166,7 +164,7 @@
       "triage": "UNKNOWN",
       "findings": [],
       "notes": [],
-      "seconds": 0.29,
+      "seconds": 0.27,
       "calls": [
         {
           "prompt": "triage",
@@ -176,7 +174,7 @@
         {
           "prompt": "read",
           "answer": "ainScope Explorer (fictional)\n\nTransaction Details\n\nTransaction Hash: 95f119ab9e3 18a0260db1219dd00Fb8941c536de8c80c19061F2111b0530dc1b\nStatus: Success\n\nBlock: 21874412 (1,204 confirmations)\n\nFrom: Ox4b6bb60F882c2a0d4591a689240187d254be1f83\n\nTo: @x35e952167a5d9453e21cad08d5518c55372cfc6c\n\nValue: @.25 ETH ($812.40)\n\nTransaction Fee: 0.000441 ETH",
-          "seconds": 0.26
+          "seconds": 0.25
         }
       ],
       "qr_decoded": false
@@ -187,7 +185,7 @@
       "triage": "UNKNOWN",
       "findings": [],
       "notes": [],
-      "seconds": 0.18,
+      "seconds": 0.19,
       "calls": [
         {
           "prompt": "triage",
@@ -218,7 +216,7 @@
       "notes": [
         "QR code decoded on-device (SeedQR format)"
       ],
-      "seconds": 0.18,
+      "seconds": 0.26,
       "calls": [
         {
           "prompt": "triage",
@@ -228,7 +226,7 @@
         {
           "prompt": "read",
           "answer": "SeedQR backup - steel plate photo\n\nL=",
-          "seconds": 0.13
+          "seconds": 0.19
         }
       ],
       "qr_decoded": true
@@ -247,7 +245,7 @@
         }
       ],
       "notes": [],
-      "seconds": 0.21,
+      "seconds": 0.24,
       "calls": [
         {
           "prompt": "triage",
@@ -257,7 +255,7 @@
         {
           "prompt": "read",
           "answer": "Spelling test - Week 12\n\nLearn these words for Friday:\n\n1. garden\n. window\n. river\n\n. orange\n. castle\n\n. rabbit\n. summer\n. pencil\n\n. monkey\n10. ladder\n11. forest\n12. lemon\n\noO ON WD OB W P",
-          "seconds": 0.18
+          "seconds": 0.22
         },
         {
           "prompt": "count",
