@@ -9,11 +9,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from .backends import get_backend
 from .report import write_report
-from .scanner import ORDER, iter_images, quarantine, redacted_copy, scan_image
+from .cache import ResultCache
+from .scanner import ORDER, iter_images, quarantine, redacted_copy, scan_many
 
 COLORS = {"CRITICAL": "\033[91m", "HIGH": "\033[93m", "REVIEW": "\033[33m", "CLEAN": "\033[92m"}
 
@@ -34,6 +36,11 @@ def main(argv=None):
     s.add_argument("--redact", type=Path, help="write blurred copies of flagged images into this folder")
     s.add_argument("--keep-raw", action="store_true",
                    help="store the model's raw answers in the JSON (test data only - may contain secrets)")
+    s.add_argument("--workers", type=int, default=None,
+                   help="model requests in parallel (default 2 for llamacpp, 1 otherwise; match scripts/serve.sh SLOTS)")
+    s.add_argument("--no-cache", action="store_true", help="ignore and do not update the result cache")
+    s.add_argument("--quiet", action="store_true",
+                   help="print no file names, only progress and totals (safe to share)")
 
     u = sub.add_parser("ui", help="start the local web app")
     u.add_argument("--port", type=int, default=8765)
@@ -47,24 +54,44 @@ def main(argv=None):
         serve(backend, a.port, a.path)
         return 0
 
-    results = []
-    print(f"backend: {backend.name} · {backend.model_version}\n")
-    for img in iter_images(a.target):
-        r = scan_image(img, backend, keep_raw=a.keep_raw)
+    images = list(iter_images(a.target))
+    workers = a.workers or (2 if backend.name == "llamacpp" else 1)
+    cache = None if a.no_cache else ResultCache(Path.home() / ".snapsweep" / "cache.sqlite",
+                                                f"{backend.name}:{backend.model_version}")
+    print(f"backend: {backend.name} · {backend.model_version} · {len(images)} images · {workers} worker(s)"
+          f"{'' if cache else ' · no cache'}\n")
+
+    results, n_cached, t0 = [], 0, time.perf_counter()
+    for r, cached in scan_many(images, backend, workers, cache, a.keep_raw):
         results.append(r)
-        c = COLORS[r.verdict]
-        print(f"{c}{r.verdict:<8}\033[0m {img.name:<40} saw={r.triage:<12} {r.seconds:>5.1f}s")
-        for f in r.findings:
-            print(f"           - {f['detail']}  [{f['preview']}]")
-            for fix in f.get("corrections", []):
-                print(f"             ↳ {fix}")
-        for n in r.notes:
-            print(f"           · {n}")
+        n_cached += cached
+        done, fresh = len(results), len(results) - n_cached
+        elapsed = time.perf_counter() - t0
+        eta = (elapsed / fresh) * (len(images) - done) if fresh else 0
+        if a.quiet:
+            if r.verdict != "CLEAN" or done == len(images) or done % 25 == 0:
+                print(f"\r{done}/{len(images)} · {sum(x.verdict != 'CLEAN' for x in results)} flagged · "
+                      f"~{eta / 60:.0f} min left   ", end="", flush=True)
+        else:
+            c = COLORS[r.verdict]
+            name = Path(r.file).name
+            tag = "cached" if cached else f"{r.seconds:>5.1f}s"
+            print(f"{c}{r.verdict:<8}\033[0m {name:<40} saw={r.triage:<12} {tag:>6}   [{done}/{len(images)}, ~{eta / 60:.0f} min left]")
+            for f in r.findings:
+                print(f"           - {f['detail']}  [{f['preview']}]")
+                for fix in f.get("corrections", []):
+                    print(f"             ↳ {fix}")
+            for n in r.notes:
+                print(f"           · {n}")
         if ORDER[r.verdict] >= ORDER["HIGH"]:
             if a.redact:
-                print(f"           → blurred copy: {redacted_copy(r, a.redact)}")
+                dst = redacted_copy(r, a.redact)
+                a.quiet or print(f"           → blurred copy: {dst}")
             if a.quarantine:
-                print(f"           → moved to: {quarantine(r, a.quarantine)}")
+                dst = quarantine(r, a.quarantine)
+                a.quiet or print(f"           → moved to: {dst}")
+    elapsed = time.perf_counter() - t0
+    results.sort(key=lambda r: r.file)
 
     if a.json:
         a.json.write_text(json.dumps({"backend": backend.name, "model": backend.model_version,
@@ -72,8 +99,12 @@ def main(argv=None):
     if a.html:
         write_report([r.to_dict() for r in results], a.html, f"{backend.name} · {backend.model_version}")
         print(f"\nreport: {a.html}")
-    flagged = sum(1 for r in results if r.verdict != "CLEAN")
-    print(f"\n{len(results)} images · {flagged} flagged")
+    counts = {v: sum(1 for r in results if r.verdict == v) for v in ORDER}
+    fresh = len(results) - n_cached
+    rate = fresh / elapsed * 60 if fresh and elapsed else 0
+    print(f"\n\n{len(results)} images in {elapsed:.0f}s · {fresh} analysed, {n_cached} from cache"
+          + (f" · {rate:.0f} images/min" if rate else ""))
+    print(" · ".join(f"{v} {n}" for v, n in counts.items()))
     return 0
 
 

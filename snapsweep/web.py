@@ -34,7 +34,10 @@ class App:
         self.default_path = default_path
         self.allowed: set[str] = set()
         self.results: dict[str, object] = {}
-        self.lock = threading.Lock()   # one model call at a time
+        # llama-server queues parallel requests itself; transformers models are not thread-safe.
+        self.lock = threading.Lock() if backend.name != "llamacpp" else None
+        from .cache import ResultCache
+        self.cache = ResultCache(HOME / "cache.sqlite", f"{backend.name}:{backend.model_version}")
 
 
 def make_handler(app: App, port: int):
@@ -105,10 +108,22 @@ def make_handler(app: App, port: int):
 
         def scan(self, body):
             f = self._file(body)
-            with app.lock:
-                r = scan_image(Path(f), app.backend)
+            from .cache import file_hash
+            from .scanner import _from_cache
+            digest = file_hash(f)
+            hit = app.cache.get(digest)
+            if hit:
+                r = _from_cache(f, hit)
+            else:
+                if app.lock:
+                    with app.lock:
+                        r = scan_image(Path(f), app.backend)
+                else:
+                    r = scan_image(Path(f), app.backend)
+                app.cache.put(digest, r.to_dict())
             app.results[f] = r
             d = r.to_dict()
+            d["cached"] = bool(hit)
             d["thumb"] = thumb(f, blur=r.verdict != "CLEAN")
             return d
 

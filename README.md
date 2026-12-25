@@ -68,6 +68,20 @@ python -m snapsweep ui --path ~/Pictures                   # the app
 python -m snapsweep --backend tesseract scan samples/images   # baseline without VisionPsy2
 ```
 
+### Scanning a whole album
+
+On the test set VisionPsy2 needs about 2.7 s per image on an Apple M4, so a first full scan of 1,000 photos takes roughly 25-45 minutes, depending on how much the parallel slots help. SnapSweep is built so you pay that only once:
+
+- **Result cache.** Every photo is identified by its SHA-256 content hash. Photos already checked (same model, same pipeline version) come back instantly, duplicates are scanned once, and an interrupted scan resumes where it stopped. The cache (`~/.snapsweep/cache.sqlite`) stores verdicts and masked findings only, never what the model read.
+- **Two requests in parallel.** `scripts/serve.sh` starts llama-server with 2 slots (`SLOTS=...` to change) and the CLI and app keep 2 images in flight.
+- **Phone photos made cheap.** HEIC is converted, EXIF rotation applied, and the long side capped at 1920 px before the model sees it (`SNAPSWEEP_MAX_SIDE`). A 12 MP photo would otherwise cost far more image tokens than a screenshot.
+- **Progress and ETA**, and `--quiet` prints only counts, so you can share a benchmark of your own album without revealing file names.
+
+```bash
+python -m snapsweep scan ~/Pictures --quiet          # first run: full scan
+python -m snapsweep scan ~/Pictures --quiet          # later runs: only new photos
+```
+
 ### Reference path: Hugging Face transformers
 
 ```bash

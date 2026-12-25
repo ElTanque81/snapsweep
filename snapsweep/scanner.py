@@ -10,6 +10,7 @@ from pathlib import Path
 from . import prompts
 from .backends import Backend, Timed
 from .detectors import Finding, scan_text, seedqr_to_text
+from .imageprep import prepared
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".heic", ".tif", ".tiff"}
 ORDER = {"CRITICAL": 3, "HIGH": 2, "REVIEW": 1, "CLEAN": 0}
@@ -54,6 +55,14 @@ def decode_qr(image: Path) -> str | None:
 
 
 def scan_image(image: Path, backend: Backend, keep_raw: bool = False) -> ScanResult:
+    """Scan one photo. HEIC, rotated or very large photos are converted first (see imageprep)."""
+    with prepared(image) as src:
+        r = _scan(src, backend, keep_raw)
+    r.file = str(image)
+    return r
+
+
+def _scan(image: Path, backend: Backend, keep_raw: bool) -> ScanResult:
     t0 = time.perf_counter()
     vlm = Timed(backend)
     notes: list[str] = []
@@ -148,3 +157,52 @@ def redacted_copy(result: ScanResult, out_dir: Path) -> Path:
     dst = out_dir / (Path(result.file).stem + "_redacted.jpg")
     img.save(dst, quality=88)
     return dst
+
+
+# --------------------------------------------------------------------------- #
+# Whole albums
+# --------------------------------------------------------------------------- #
+def scan_many(images, backend: Backend, workers: int = 1, cache=None, keep_raw: bool = False):
+    """Yield (ScanResult, from_cache) for every image, `workers` model requests at a time.
+
+    With a cache, photos already checked (same content hash, same model and
+    pipeline version) come back instantly, and duplicates are scanned once.
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .cache import file_hash
+
+    pending: dict[str, list[Path]] = {}   # content hash -> files (duplicates share one scan)
+    for img in images:
+        digest = file_hash(img) if cache else str(img)
+        hit = cache.get(digest) if cache else None
+        if hit:
+            yield _from_cache(img, hit), True
+        else:
+            pending.setdefault(digest, []).append(img)
+
+    def work(digest):
+        files = pending[digest]
+        r = scan_image(files[0], backend, keep_raw)
+        if cache:
+            cache.put(digest, r.to_dict())
+        return r, files[1:]
+
+    def emit(r, dups):
+        yield r, False
+        for d in dups:  # identical copies of the same photo
+            yield _from_cache(d, r.to_dict()), True
+
+    if workers <= 1:
+        for digest in pending:
+            yield from emit(*work(digest))
+        return
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(work, d) for d in pending]
+        for fut in as_completed(futures):
+            yield from emit(*fut.result())
+
+
+def _from_cache(img, data: dict) -> ScanResult:
+    fields = {k: v for k, v in data.items() if k in ScanResult.__dataclass_fields__ and k != "file"}
+    return ScanResult(file=str(img), **fields)

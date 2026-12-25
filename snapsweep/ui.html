@@ -105,7 +105,7 @@ const T = {
       saw:"VisionPsy2 saw", checks:"Checks", decision:"Decision", time:"Time", none:"nothing secret",
       quarantine:"Move to quarantine", redact:"Save blurred copy", moved:"Moved to", saved:"Saved",
       peek:"hold to peek", scanning:"Scanning", of:"of", finished:"Done", images:"images",
-      found:"Found", calls:"model calls", novlm:"(OCR baseline, no VLM)"},
+      found:"Found", calls:"model calls", novlm:"(OCR baseline, no VLM)", left:"left", cached:"cached"},
   de:{tagline:"Findet Seed-Phrasen, Private Keys und API-Keys, die in deinen Fotos stecken. Läuft zu 100 % auf diesem Gerät.",
       offline:"lokal · nichts wird hochgeladen", scan:"Ordner scannen", drop:"…oder Screenshots und Fotos hier ablegen",
       CRITICAL:"Kritisch", HIGH:"Hoch", REVIEW:"Prüfen", CLEAN:"Sauber",
@@ -114,7 +114,7 @@ const T = {
       saw:"VisionPsy2 sah", checks:"Prüfungen", decision:"Entscheidung", time:"Zeit", none:"nichts Geheimes",
       quarantine:"In Quarantäne verschieben", redact:"Verpixelte Kopie speichern", moved:"Verschoben nach", saved:"Gespeichert",
       peek:"gedrückt halten zum Ansehen", scanning:"Scanne", of:"von", finished:"Fertig", images:"Bilder",
-      found:"Gefunden", calls:"Modellaufrufe", novlm:"(OCR-Baseline, kein VLM)"}
+      found:"Gefunden", calls:"Modellaufrufe", novlm:"(OCR-Baseline, kein VLM)", left:"übrig", cached:"aus dem Cache"}
 };
 const TRIAGE = {
   en:{SEED_PHRASE:"a recovery phrase",PRIVATE_KEY:"a private key screen",API_KEY:"an API key or password",QR_CODE:"a QR code",NONE:"nothing sensitive",UNKNOWN:"no clear category"},
@@ -162,7 +162,7 @@ function render(r){
         <span class="k">① ${t("saw")}</span><span>${CFG.vlm===false ? t("novlm") : esc(TRIAGE[lang][r.triage]||r.triage)+` <code>${esc(r.triage)}</code>`}</span>
         <span class="k">② ${t("checks")}</span><span>${findings}</span>
         <span class="k">③ ${t("decision")}</span><span><b>${t(r.verdict)}</b>${(r.notes||[]).map(n=>`<div class="note">${esc(n)}</div>`).join("")}</span>
-        <span class="k">${t("time")}</span><span class="note">${r.seconds}s · ${r.calls.length} ${t("calls")}</span>
+        <span class="k">${t("time")}</span><span class="note">${r.cached ? t("cached") + " · " : ""}${r.seconds}s · ${r.calls.length} ${t("calls")}</span>
       </div>
       <div class="actions">${flagged ? `
         <button class="btn ghost" data-act="quarantine">${t("quarantine")}</button>
@@ -190,19 +190,28 @@ async function api(url, body){
   return r.json();
 }
 
-function setProgress(i, n){
+function setProgress(i, n, t0){
   document.getElementById("bar").style.width = (n ? 100*i/n : 0) + "%";
-  document.getElementById("status").textContent = i < n ? `${t("scanning")} ${i+1} ${t("of")} ${n} …` : `${t("finished")} · ${n} ${t("images")}`;
+  let eta = "";
+  if (t0 && i > 0 && i < n) { const m = (performance.now()-t0)/i*(n-i)/60000; eta = ` · ~${m < 1 ? "<1" : Math.round(m)} min ${t("left")}`; }
+  document.getElementById("status").textContent = i < n ? `${t("scanning")} ${i+1} ${t("of")} ${n}${eta}` : `${t("finished")} · ${n} ${t("images")}`;
 }
 
 async function scanFiles(files){
-  for (let i = 0; i < files.length; i++){
-    setProgress(i, files.length);
-    const r = await api("/api/scan", {file: files[i]});
-    if (r.error) { document.getElementById("status").textContent = r.error; continue; }
-    results.push(r); render(r); counts();
+  // Two requests in flight: matches the two llama-server slots; cached photos return instantly.
+  let next = 0, done = 0; const t0 = performance.now();
+  async function lane(){
+    while (next < files.length){
+      const f = files[next++];
+      const r = await api("/api/scan", {file: f});
+      done++;
+      if (r.error) { document.getElementById("status").textContent = r.error; continue; }
+      results.push(r); render(r); counts(); setProgress(done, files.length, t0);
+    }
   }
-  setProgress(files.length, files.length);
+  setProgress(0, files.length, t0);
+  await Promise.all([lane(), lane()]);
+  setProgress(files.length, files.length, t0);
 }
 
 document.getElementById("scan").onclick = async () => {
